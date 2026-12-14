@@ -92,6 +92,27 @@ test.group('POST /posts/:slug/comentarios — caracterización', (group) => {
     assert.strictEqual(respuesta.body().comentario.padre_id, 90001)
   })
 
+  test('padre_id enviado como texto numérico se guarda y se devuelve como número', async ({
+    client,
+    assert,
+  }) => {
+    // Arrange
+    await insertarPost()
+    await insertarComentario({ id: 90001, estado: 'aprobado' })
+
+    // Act
+    const respuesta = await client.post('/posts/post-de-prueba/comentarios').json({
+      autor_nombre: 'Lucía Ferrer',
+      autor_email: 'lucia.ferrer@ejemplo.es',
+      cuerpo: 'Una respuesta suficientemente larga.',
+      padre_id: '90001',
+    })
+
+    // Assert
+    respuesta.assertStatus(201)
+    assert.strictEqual(respuesta.body().comentario.padre_id, 90001)
+  })
+
   test('BUG #8: acepta un padre_id que no existe', async ({ client, assert }) => {
     // Arrange
     await insertarPost()

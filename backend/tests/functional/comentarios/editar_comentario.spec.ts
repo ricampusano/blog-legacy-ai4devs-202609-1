@@ -46,7 +46,8 @@ test.group('PATCH /comentarios/:id — caracterización', (group) => {
       padre_id: null,
     })
     assert.notProperty(cuerpo, 'data')
-    assert.strictEqual((await buscarComentario(90001)).cuerpo, 'Cuerpo corregido.')
+    const guardado = await buscarComentario(90001)
+    assert.strictEqual(guardado.cuerpo, 'Cuerpo corregido.')
   })
 
   test('BUG #1: la respuesta incluye el correo de quien comenta', async ({ client, assert }) => {
@@ -98,10 +99,8 @@ test.group('PATCH /comentarios/:id — caracterización', (group) => {
     // Assert
     respuesta.assertStatus(403)
     assert.deepEqual(respuesta.body(), { error: 'No puedes editar este comentario' })
-    assert.strictEqual(
-      (await buscarComentario(90001)).cuerpo,
-      'Un comentario suficientemente largo.'
-    )
+    const guardado = await buscarComentario(90001)
+    assert.strictEqual(guardado.cuerpo, 'Un comentario suficientemente largo.')
   })
 
   test('comentario ya aprobado: 403 aunque el correo sea el suyo (frontera)', async ({
@@ -158,6 +157,18 @@ test.group('PATCH /comentarios/:id — caracterización', (group) => {
   test('comentario inexistente: 404 {error}', async ({ client, assert }) => {
     // Act
     const respuesta = await client.patch('/comentarios/99999999').json({
+      autor_email: 'lucia.ferrer@ejemplo.es',
+      cuerpo: 'Cuerpo corregido.',
+    })
+
+    // Assert
+    respuesta.assertStatus(404)
+    assert.deepEqual(respuesta.body(), { error: 'Comentario no encontrado' })
+  })
+
+  test('id no numérico: 404 {error}', async ({ client, assert }) => {
+    // Act
+    const respuesta = await client.patch('/comentarios/abc').json({
       autor_email: 'lucia.ferrer@ejemplo.es',
       cuerpo: 'Cuerpo corregido.',
     })

@@ -143,6 +143,17 @@ test.group('DELETE /comentarios/:id — caracterización', (group) => {
     assert.deepEqual(respuesta.body(), { error: 'Comentario no encontrado' })
   })
 
+  test('id no numérico: 404 {error}', async ({ client, assert }) => {
+    // Act
+    const respuesta = await client
+      .delete('/comentarios/abc')
+      .header('x-clave-moderacion', CLAVE_MODERACION_LEGADA)
+
+    // Assert
+    respuesta.assertStatus(404)
+    assert.deepEqual(respuesta.body(), { error: 'Comentario no encontrado' })
+  })
+
   test('BUG #23: el 404 va antes que la autorización (404 frente a 403 revela qué ids existen)', async ({
     client,
     assert,
